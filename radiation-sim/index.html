@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Radiation Penetration Simulator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="app-header">
+    <h1>Radiation Penetration Simulator</h1>
+    <p>Explore how alpha, beta, and gamma radiation interact with different materials.</p>
+  </header>
+
+  <main class="app-main">
+    <section class="controls">
+      <div class="control-group">
+        <label for="radiationType">Radiation Type</label>
+        <div class="segmented" id="radiationType">
+          <button data-type="alpha" class="active">Alpha</button>
+          <button data-type="beta">Beta</button>
+          <button data-type="gamma">Gamma</button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="material">Material</label>
+        <select id="material">
+          <option value="air">Air</option>
+          <option value="paper">Paper</option>
+          <option value="plastic">Plastic</option>
+          <option value="aluminum">Aluminum</option>
+          <option value="lead">Lead</option>
+          <option value="concrete">Concrete</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="thickness">Thickness (<span id="thicknessLabel">1</span> mm)</label>
+        <input id="thickness" type="range" min="0" max="100" value="1" />
+      </div>
+
+      <div class="control-group-inline">
+        <label for="sourceStrength">Source strength</label>
+        <input id="sourceStrength" type="range" min="1" max="10" value="5" />
+        <span id="sourceStrengthLabel">5</span>
+      </div>
+
+      <div class="control-group-inline">
+        <label for="distance">Detector distance</label>
+        <input id="distance" type="range" min="1" max="50" value="10" />
+        <span id="distanceLabel">10 cm</span>
+      </div>
+
+      <div class="toggle-group">
+        <label class="switch">
+          <input type="checkbox" id="shieldToggle" checked />
+          <span class="slider"></span>
+        </label>
+        <span>Insert shielding</span>
+      </div>
+    </section>
+
+    <section class="stage">
+      <div class="source" id="source">
+        <div class="emitter"></div>
+        <div class="emitter"></div>
+        <div class="emitter"></div>
+      </div>
+
+      <div class="shield" id="shield">
+        <div class="shield-label">
+          <span id="shieldMaterialLabel">Paper</span>
+          <span id="shieldThicknessLabel">1 mm</span>
+        </div>
+      </div>
+
+      <div class="beam-layer" id="beamLayer"></div>
+
+      <div class="detector" id="detector">
+        <div class="tube"></div>
+        <div class="meter">
+          <div class="needle" id="needle"></div>
+          <div class="ticks"></div>
+        </div>
+        <div class="readout">
+          <div>
+            <span class="label">Counts/s</span>
+            <span id="countRate">0</span>
+          </div>
+          <div>
+            <span class="label">Dose (arb.)</span>
+            <span id="doseRate">0</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="explain">
+      <h2>How it works</h2>
+      <ul>
+        <li><strong>Alpha (α):</strong> Heavy, highly ionising; stopped by paper or skin.</li>
+        <li><strong>Beta (β):</strong> Electrons; moderate penetration; reduced by plastic or aluminium.</li>
+        <li><strong>Gamma (γ):</strong> Photons; very penetrating; require dense shielding like lead or concrete.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="app-footer">
+    <span>Simulated Geiger counter using WebAudio. Educational visualization only.</span>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
