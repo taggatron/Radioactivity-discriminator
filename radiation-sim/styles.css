@@ -153,13 +153,9 @@ input:checked + .slider:before { transform: translateX(24px); }
   width: 6px; height: 100%; background: linear-gradient(180deg, rgba(255,255,255,0.15), rgba(255,255,255,0.02));
 }
 
-.meter { position: relative; height: 220px; border-radius: 12px; background: #302400; border: 2px solid #2b2b2b; overflow: hidden; }
-.ticks { position:absolute; left: 10px; right: 10px; top: 20px; bottom: 20px; background:
-  repeating-linear-gradient(90deg, transparent 0 28px, rgba(255,255,255,0.08) 28px 29px);
-}
-.needle { position: absolute; left: 20px; bottom: 18px; width: 4px; height: 160px; background:
-  linear-gradient(180deg, #ff007a, #ffbd00); transform-origin: bottom left; transform: rotate(0deg);
-  box-shadow: 0 6px 14px rgba(255, 189, 0, 0.35);
+.meter { position: relative; height: 220px; border-radius: 12px; background: #302400; border: 2px solid #2b2b2b; overflow: hidden; display:flex; align-items:center; justify-content:center; }
+.digital { font-family: "SF Mono", Menlo, Consolas, monospace; font-weight: 800; font-size: 72px; letter-spacing: 2px;
+  color: #00ff8f; text-shadow: 0 0 12px rgba(0,255,143,0.35);
 }
 
 .readout { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; font-weight: 700; }
@@ -183,11 +179,41 @@ input:checked + .slider:before { transform: translateX(24px); }
   pointer-events: none;
   filter: drop-shadow(0 0 6px rgba(255,255,255,0.8));
 }
-.particle.alpha { background: var(--alpha); }
 .particle.beta { background: var(--beta); }
-.particle.gamma { background: var(--gamma); }
+
+/* Alpha: helium nucleus cluster (2p + 2n) */
+.alpha-cluster {
+  position: absolute;
+  left: 140px;
+  width: 22px; height: 22px;
+  pointer-events: none;
+}
+.alpha-dot {
+  position: absolute;
+  width: 10px; height: 10px; border-radius: 50%;
+  box-shadow: 0 0 6px rgba(255,255,255,0.4);
+}
+.alpha-dot.proton { background: #ff4b4b; }
+.alpha-dot.neutron { background: #7bdff2; }
+
+/* Gamma: EM wave using SVG path */
+.gamma-wave {
+  position: absolute;
+  left: 140px;
+  width: 220px; height: 40px;
+  pointer-events: none;
+}
+.gamma-wave svg { width: 100%; height: 100%; filter: drop-shadow(0 0 6px rgba(0,0,0,0.25)); }
+.gamma-path { stroke: var(--gamma); stroke-width: 3; fill: none; }
+.gamma-gradient stop:nth-child(1) { stop-color: #21d4fd; }
+.gamma-gradient stop:nth-child(2) { stop-color: #b721ff; }
 
 @keyframes fly {
+  0% { transform: translate(0, 0); opacity: 1; }
+  100% { transform: translate(760px, var(--dy)); opacity: var(--endOpacity); }
+}
+
+@keyframes wave-fly {
   0% { transform: translate(0, 0); opacity: 1; }
   100% { transform: translate(760px, var(--dy)); opacity: var(--endOpacity); }
 }
