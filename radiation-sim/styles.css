@@ -102,8 +102,18 @@ input:checked + .slider:before { transform: translateX(24px); }
   position: absolute; left: 20px; top: 50%; transform: translateY(-50%);
   width: 120px; height: 120px; border-radius: 20px;
   background: linear-gradient(135deg, #ff8a8a, #ff3b3b);
-  box-shadow: 0 10px 30px rgba(255,59,59,0.35);
+  box-shadow: 0 10px 30px rgba(255,59,59,0.35), 0 0 40px 10px rgba(0, 255, 140, 0.25), 0 0 90px 24px rgba(0, 255, 140, 0.15);
   display: grid; place-items: center; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px;
+}
+
+.source::after {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  border-radius: 28px;
+  background: radial-gradient(60% 60% at 50% 50%, rgba(0,255,140,0.35), rgba(0,255,140,0.0) 70%);
+  filter: blur(6px);
+  pointer-events: none;
 }
 .rad-symbol {
   position: absolute;
