@@ -105,6 +105,15 @@ input:checked + .slider:before { transform: translateX(24px); }
   box-shadow: 0 10px 30px rgba(255,59,59,0.35);
   display: grid; place-items: center; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 8px;
 }
+.rad-symbol {
+  position: absolute;
+  left: 20px;
+  top: calc(50% - 120px - 24px);
+  width: 120px; height: 90px;
+  display: flex; align-items: flex-end; justify-content: center;
+  pointer-events: none;
+}
+.rad-svg { width: 70px; height: 70px; filter: drop-shadow(0 6px 12px rgba(255,223,0,0.25)); }
 .emitter { width: 24px; height: 24px; border-radius: 6px; background: rgba(255,255,255,0.7);
   animation: pulse 1.6s infinite ease-in-out; }
 .emitter:nth-child(2) { animation-delay: .25s; }

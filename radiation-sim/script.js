@@ -117,7 +117,7 @@ function updateUIFromState() {
   UI.digitalCounter.textContent = String(Math.round(counts)).padStart(3, '0');
 
   // beams
-  renderBeams(counts);
+  // emission is scheduled separately for smoother randomness
 }
 
 function materialColorRGB(material) {
@@ -229,14 +229,113 @@ function scheduleGeiger() {
   const targetCps = computeCountRate();
   let nextTime = performance.now();
   function tick(now) {
-    const intervalMs = 1000 / Math.max(1, targetCps);
+    const lambda = Math.max(1, targetCps); // clicks per second
+    // exponential inter-arrival for Poisson process
+    const intervalMs = (-Math.log(1 - Math.random()) / lambda) * 1000;
     if (now >= nextTime) {
       playClick();
-      nextTime = now + intervalMs * (0.6 + Math.random() * 0.8); // jitter
+      nextTime = now + intervalMs;
     }
     geigerTimer = requestAnimationFrame(tick);
   }
   geigerTimer = requestAnimationFrame(tick);
+}
+
+// Continuous particle emission using Poisson timing
+let emissionTimer;
+function scheduleEmission() {
+  if (emissionTimer) cancelAnimationFrame(emissionTimer);
+  let nextEmit = performance.now();
+  function emitLoop(now) {
+    const cps = computeCountRate();
+    const lambda = Math.max(0.5, cps / 4); // convert counts to visual emission rate
+    const intervalMs = (-Math.log(1 - Math.random()) / lambda) * 1000;
+    if (now >= nextEmit) {
+      emitOneParticle();
+      nextEmit = now + intervalMs;
+    }
+    emissionTimer = requestAnimationFrame(emitLoop);
+  }
+  emissionTimer = requestAnimationFrame(emitLoop);
+}
+
+function emitOneParticle() {
+  const dy = (Math.random() - 0.5) * TYPE_BASE[state.type].spread;
+  const opacityEnd = Math.min(1, computeTransmission(state.type, state.material, state.thickness) + 0.05);
+  const topPx = 120 + (Math.random() * 60 - 30);
+  const duration = 1.2 + Math.random() * 0.8;
+
+  if (state.type === 'alpha') {
+    const cluster = document.createElement('div');
+    cluster.className = 'alpha-cluster';
+    cluster.style.setProperty('--dy', `${dy}px`);
+    cluster.style.setProperty('--endOpacity', opacityEnd.toString());
+    cluster.style.top = `${topPx}px`;
+    cluster.style.animation = `wave-fly ${duration}s linear forwards`;
+    const positions = [
+      { x: 0, y: 0, type: 'proton' },
+      { x: 12, y: 0, type: 'proton' },
+      { x: 0, y: 12, type: 'neutron' },
+      { x: 12, y: 12, type: 'neutron' },
+    ];
+    positions.forEach(pos => {
+      const d = document.createElement('div');
+      d.className = `alpha-dot ${pos.type}`;
+      d.style.left = `${pos.x}px`;
+      d.style.top = `${pos.y}px`;
+      cluster.appendChild(d);
+    });
+    UI.beamLayer.appendChild(cluster);
+    removeAfterAnimation(cluster);
+  } else if (state.type === 'gamma') {
+    const wave = document.createElement('div');
+    wave.className = 'gamma-wave';
+    wave.style.setProperty('--dy', `${dy}px`);
+    wave.style.setProperty('--endOpacity', opacityEnd.toString());
+    wave.style.top = `${topPx}px`;
+    wave.style.animation = `wave-fly ${duration}s linear forwards`;
+    const svgNS = 'http://www.w3.org/2000/svg';
+    const svg = document.createElementNS(svgNS, 'svg');
+    const defs = document.createElementNS(svgNS, 'defs');
+    const grad = document.createElementNS(svgNS, 'linearGradient');
+    grad.id = `gammaGrad-${Math.random().toString(36).slice(2)}`;
+    grad.setAttribute('x1', '0%'); grad.setAttribute('y1', '0%');
+    grad.setAttribute('x2', '100%'); grad.setAttribute('y2', '0%');
+    const s1 = document.createElementNS(svgNS, 'stop'); s1.setAttribute('offset', '0%'); s1.setAttribute('stop-color', '#21d4fd');
+    const s2 = document.createElementNS(svgNS, 'stop'); s2.setAttribute('offset', '100%'); s2.setAttribute('stop-color', '#b721ff');
+    grad.appendChild(s1); grad.appendChild(s2);
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+    const path = document.createElementNS(svgNS, 'path');
+    path.setAttribute('class', 'gamma-path');
+    path.setAttribute('stroke', `url(#${grad.id})`);
+    const W = 220; const H = 40; const A = 12; const freq = 2;
+    let dStr = `M 0 ${H/2}`;
+    for (let x = 0; x <= W; x += 10) {
+      const y = H/2 + Math.sin((x / W) * freq * Math.PI * 2) * A;
+      dStr += ` L ${x} ${y}`;
+    }
+    path.setAttribute('d', dStr);
+    svg.appendChild(path);
+    wave.appendChild(svg);
+    UI.beamLayer.appendChild(wave);
+    removeAfterAnimation(wave);
+  } else {
+    const p = document.createElement('div');
+    p.className = 'particle beta';
+    p.style.setProperty('--dy', `${dy}px`);
+    p.style.setProperty('--endOpacity', opacityEnd.toString());
+    p.style.top = `${topPx}px`;
+    p.style.animation = `fly ${duration}s linear forwards`;
+    UI.beamLayer.appendChild(p);
+    removeAfterAnimation(p);
+  }
+}
+
+function removeAfterAnimation(el) {
+  el.addEventListener('animationend', () => {
+    el.remove();
+  }, { once: true });
 }
 
 function bindEvents() {
@@ -244,6 +343,7 @@ function bindEvents() {
     state.type = btn.dataset.type;
     updateUIFromState();
     scheduleGeiger();
+    scheduleEmission();
   }));
 
   UI.material.addEventListener('change', () => {
@@ -261,6 +361,7 @@ function bindEvents() {
     UI.sourceStrengthLabel.textContent = String(state.sourceStrength);
     updateUIFromState();
     scheduleGeiger();
+    scheduleEmission();
   });
 
   UI.distance.addEventListener('input', () => {
@@ -268,6 +369,7 @@ function bindEvents() {
     UI.distanceLabel.textContent = `${state.distance} cm`;
     updateUIFromState();
     scheduleGeiger();
+    scheduleEmission();
   });
 
   UI.shieldToggle.addEventListener('change', () => {
@@ -287,6 +389,7 @@ function init() {
   updateUIFromState();
   bindEvents();
   scheduleGeiger();
+  scheduleEmission();
 }
 
 window.addEventListener('DOMContentLoaded', init);
